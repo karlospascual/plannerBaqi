@@ -45,7 +45,7 @@ const EstadoForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
     }
   }, [initialData]);
 
-  const handleColorChange = (nombre: string, valorHex: string) => {
+  const handleColorChange = (_nombre: string, valorHex: string) => {
     setColor(valorHex);
   };
 

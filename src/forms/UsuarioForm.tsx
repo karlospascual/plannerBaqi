@@ -122,8 +122,6 @@ const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
     }
   };
 
-  const opcionesRol = ["USER", "ADMIN"];
-
   return (
     <form className="form-container" onSubmit={handleSubmit}>
       <h2>{initialData ? "Editar Usuario" : "Nuevo Usuario"}</h2>
