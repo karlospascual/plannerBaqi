@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+.env
+.env.local
+.env.production
+.idea/
+.vscode/
+build/
+dist/
+claude.md
+agents.md

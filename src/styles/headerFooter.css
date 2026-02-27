@@ -1,0 +1,395 @@
+.footer {
+	background-color: #002983;
+	padding: 20px;
+	font-size: 14px;
+	color: #ffffff;
+	margin-top: 10px;
+}
+
+.footer-container {
+	max-width: 1200px;
+	margin: 0 auto;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	flex-wrap: wrap;
+}
+
+.footer-left,
+.footer-right {
+	color: white;
+	margin-bottom: 10px;
+}
+
+.footer-left a {
+	color: #aad3ff;
+	text-decoration: none;
+	margin-top: 4px;
+	margin-left: 10px;
+}
+
+.footer-left p,
+.footer-right p {
+	color: #eeeeee;
+	text-decoration: none;
+	display: block;
+	margin-top: 4px;
+}
+
+.footer-left a:hover {
+	text-decoration: underline;
+}
+/* Header general */
+.header-panel {
+	background-color: white;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+	border-radius: 12px;
+	margin: 1rem;
+	padding: 1rem 1.5rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+
+/* Izquierda: Título + semana */
+.header-left {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+}
+
+.header-left h1 {
+	font-size: 1.8rem;
+	font-weight: 700;
+	color: #1e2a78; /* un azul profundo pero menos saturado */
+	margin: 0;
+	letter-spacing: -0.5px;
+	text-shadow: none;
+	font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.semana-selector {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.semana-selector button {
+	background: #f0f0f0;
+	border: none;
+	padding: 0.4rem 0.6rem;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 1rem;
+	transition: background 0.2s ease;
+}
+
+.semana-selector button:hover {
+	background: #e0e0e0;
+}
+
+/* Derecha: selector + estados */
+.header-right {
+	display: flex;
+	align-items: center;
+	gap: 12px; /* espacio entre estados y select */
+	flex-wrap: nowrap; /* evitar que se rompa en móvil */
+}
+
+/* Selector de gestión */
+.gestion-select {
+	padding: 6px 10px;
+	font-size: 0.9rem;
+	border-radius: 6px;
+	border: 1px solid #ccc;
+	background-color: #fff;
+	cursor: pointer;
+	min-width: 140px;
+}
+
+/* Recuento de estados */
+.recuento-estados {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+/* Estados individuales */
+.estado {
+	background-color: var(--color-estado, #999); /* color dinámico desde inline style */
+	color: white;
+	font-weight: 600;
+	border-radius: 6px;
+	font-size: 0.9rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	overflow: hidden;
+	min-width: 24px;
+	width: auto;
+	text-align: center;
+	transition: width 0.3s ease, padding 0.3s ease;
+	padding: 4px 8px;
+	cursor: default;
+	user-select: none;
+	position: relative;
+}
+
+/* Cuando pasas el ratón, se expande para mostrar el texto completo */
+.estado:hover {
+	padding: 4px 12px;
+	justify-content: flex-start;
+}
+
+.estado::before {
+	content: attr(data-cantidad);
+	font-weight: 700;
+	display: inline-block;
+	text-align: center;
+}
+
+/* Ocultamos el texto cuando no hay hover */
+.estado span {
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.3s ease, margin 0.3s ease;
+	margin-left: 0;
+	display: inline-block;
+	width: 0;
+	overflow: hidden;
+}
+
+/* Mostrar texto al hacer hover */
+.estado:hover span {
+	visibility: visible;
+	opacity: 1;
+	margin-left: 8px;
+	width: auto;
+}
+
+.header-view {
+	display: flex;
+	align-items: center;
+	padding: 10px 16px;
+	background-color: #f5f5f5;
+	border-bottom: 1px solid #ccc;
+	position: sticky;
+	top: 0;
+	z-index: 50;
+}
+
+.header-view {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 16px;
+	background-color: #f5f5f5;
+	border-bottom: 1px solid #ccc;
+	position: sticky;
+	top: 0;
+	z-index: 50;
+}
+
+.empresa-left {
+	display: flex;
+	align-items: center;
+}
+
+.empresa-logo {
+	height: 40px;
+	margin-right: 16px;
+}
+
+.empresa-info {
+	display: flex;
+	flex-direction: column;
+}
+
+.empresa-nombre {
+	font-size: 1.2rem;
+	font-weight: bold;
+	color: #333;
+}
+
+.empresa-ubicacion {
+	font-size: 0.9rem;
+	color: #666;
+}
+
+.empresa-telefono {
+	font-size: 1rem;
+	font-weight: bold;
+	color: #333;
+	margin-right: 20px;
+}
+
+.btn-logout {
+	background-color: #ece9e9;
+}
+
+/* === RESPONSIVE PARA FOOTER Y HEADER === */
+@media (max-width: 1024px) {
+	/* Footer */
+	.footer-container {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 15px;
+	}
+
+	.footer-left,
+	.footer-right {
+		width: 100%;
+	}
+
+	.footer-left a,
+	.footer-left p,
+	.footer-right p {
+		margin-top: 6px;
+		font-size: 13px;
+	}
+
+	/* Header panel */
+	.header-panel {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+	}
+
+	.header-left {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+	}
+
+	.header-left h1 {
+		font-size: 1.5rem;
+	}
+
+	.semana-selector {
+		flex-wrap: wrap;
+		gap: 5px;
+	}
+
+	.header-right {
+		flex-wrap: wrap;
+		gap: 8px;
+		width: 100%;
+	}
+
+	.gestion-select {
+		width: 100%;
+		min-width: auto;
+	}
+
+	.recuento-estados {
+		gap: 6px;
+	}
+}
+
+@media (max-width: 768px) {
+	/* Footer: fuente más pequeña */
+	.footer {
+		padding: 15px;
+		font-size: 13px;
+	}
+
+	.footer-left a,
+	.footer-left p,
+	.footer-right p {
+		font-size: 12px;
+	}
+
+	/* Header */
+	.header-left h1 {
+		font-size: 1.3rem;
+	}
+
+	.empresa-left {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
+
+	.empresa-logo {
+		height: 35px;
+		margin-right: 0;
+	}
+
+	.empresa-nombre {
+		font-size: 1rem;
+	}
+
+	.empresa-ubicacion {
+		font-size: 0.8rem;
+	}
+
+	.empresa-telefono {
+		font-size: 0.9rem;
+		margin-right: 0;
+	}
+
+	.estado {
+		font-size: 0.8rem;
+		min-width: 20px;
+		padding: 3px 0;
+	}
+
+	.estado:hover {
+		padding: 3px 10px;
+	}
+
+	.estado span {
+		margin-left: 20px;
+	}
+}
+
+@media (max-width: 480px) {
+	/* Footer apilado vertical */
+	.footer-container {
+		gap: 10px;
+	}
+
+	.footer-left,
+	.footer-right {
+		width: 100%;
+		text-align: left;
+	}
+
+	/* Header panel compacto */
+	.header-panel {
+		padding: 10px;
+	}
+
+	.header-left h1 {
+		font-size: 1.1rem;
+	}
+
+	.semana-selector button {
+		padding: 0.3rem 0.5rem;
+		font-size: 0.9rem;
+	}
+
+	.empresa-nombre {
+		font-size: 0.95rem;
+	}
+
+	.empresa-ubicacion,
+	.empresa-telefono {
+		font-size: 0.8rem;
+	}
+
+	.estado {
+		font-size: 0.75rem;
+		min-width: 18px;
+		padding: 2px 0;
+	}
+
+	.estado:hover {
+		padding: 2px 8px;
+	}
+	.btn-logout {
+		background-color: #ece9e9;
+	}
+}

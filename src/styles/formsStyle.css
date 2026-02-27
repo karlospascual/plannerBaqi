@@ -1,0 +1,285 @@
+/* GENERAL */
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.form-container {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+}
+
+.form-group-row {
+  display: flex;
+  gap: 20px; /* Espacio entre los dos campos */
+  width: 100%;
+}
+
+/*ESTADO*/
+
+.color-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px; 
+}
+
+h2 {
+  color: #333;
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+h3 {
+  color: #333;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+p {
+  color: #777;
+  font-size: 16px;
+  margin-bottom: 25px;
+}
+
+/* ESTADO - Formulario */
+.form-group {
+  margin-bottom: 20px;
+  border:none;
+}
+
+.form-group-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.form-label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.form-help {
+  color: #777;
+  font-size: 14px;
+  margin-top: 8px;
+  font-style: italic;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 16px;
+  background-color: #f9f9f9;
+  transition: border-color 0.3s ease;
+  border:none;
+}
+
+
+input:focus, select:focus {
+  border-color: #4781ff;
+  outline: none;
+}
+
+input::placeholder {
+  color: #aaa;
+}
+
+
+/* Vista previa del color */
+.preview-container {
+  margin-top: 20px;
+}
+
+.preview-container h3 {
+  color: #333;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+
+
+
+.color-selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px; 
+  justify-content: flex-start; 
+}
+
+
+
+.color-box.selected {
+  border-color: #4781ff; 
+}
+
+
+/* Vista previa del color */
+.color-preview {
+  width: 120px;
+  height: 40px;
+  border-radius: 5px;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-weight: bold;
+}
+
+.action-buttons-container {
+  display: flex;
+  justify-content: center; 
+  margin-top: 20px; 
+}
+
+/*OBRA*/
+.etiqueta-obra {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: baseline;
+}
+
+
+.etiqueta-obra p {
+  font-size: 0.85rem;
+  color: #666666d2;
+  margin: 0 ;
+
+}
+
+/* === RESPONSIVE PARA MÓVIL === */
+@media (max-width: 768px) {
+
+   .modal-content {
+    padding: 1rem;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0; /* En móvil ocupa todo el ancho */
+    height: auto;
+    max-height: auto;
+  }
+
+  .estado-form input,
+  .estado-form select {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+
+  .modal-content .action-buttons-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* Body y contenedor general */
+  body {
+    padding: 10px;
+    min-height: auto;
+  }
+
+  .form-container {
+    width: 100%;
+    padding: 10px;
+  }
+
+  /* Formulario: campos en columna */
+  .form-group-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  /* Etiquetas y inputs */
+  label {
+    font-size: 14px;
+  }
+
+  input, select {
+    width: 100%;
+    font-size: 15px;
+    padding: 10px 15px;
+  }
+
+  /* Selección de colores en cuadrícula */
+  .color-selection {
+    display: grid;
+  grid-template-columns: repeat(3, 1fr);
+    gap: 12px; /* más separación entre colores */
+    justify-items: center;
+  }
+
+.color-box:hover {
+  transform: scale(1.05);
+}
+
+.color-box.selected {
+  border-color: #4781ff;
+  transform: scale(1.1);
+}
+
+/* Vista previa */
+.color-preview {
+  width: 100%;
+  max-width: 140px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  color: #fff;
+}
+
+  /* Botones de acción */
+  .action-buttons-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Obra / etiqueta */
+  .etiqueta-obra {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .etiqueta-obra p {
+    font-size: 0.75rem;
+  }
+
+  /* Textos generales */
+  h2 {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  h3 {
+    font-size: 18px;
+  }
+
+  p {
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+  
+}

@@ -1,0 +1,458 @@
+/* RESET DE ESTILOS */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* CONFIGURACIÓN GENERAL */
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+input,
+select,
+textarea,
+.input-text,
+.input-date,
+.login-input,
+.login-select,
+.dropdown {
+  color: #000 !important;        /* Texto negro */
+  background-color: #fff;        /* Fondo blanco para consistencia */
+}
+
+/* Placeholder gris */
+input::placeholder,
+select::placeholder,
+textarea::placeholder,
+.input-text::placeholder,
+.input-date::placeholder,
+.login-input::placeholder,
+.login-select::placeholder,
+.dropdown::placeholder {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* Chrome / Safari autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #000 !important; 
+  background-color: #fff !important;     
+}
+
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  width: 80%;
+  max-width: 900px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* TÍTULOS */
+h2 {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+/* TEXTO DE ENTRADA */
+.input-text {
+  padding: 12px 20px;
+  width: 250px;
+  height: 40px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+  background-color: #fff;
+  transition: border 0.3s, box-shadow 0.3s;
+  color: #333;
+}
+
+.input-text:focus {
+  border-color: #4781ff;
+  box-shadow: 0 0 8px rgba(71, 129, 255, 0.4);
+}
+
+.input-text::placeholder {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* SELECT (DROPDOWN) */
+
+.dropdown {
+  padding: 10px 17px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+  background-color: #f5f5f5;
+  transition: border-color 0.3s ease;
+}
+
+
+.dropdown.placeholder {
+  color: #aaa;
+  font-style: italic;
+}
+
+
+.dropdown.selected {
+  background-color: #e0f0ff;
+  color: #333;
+  font-style: normal;
+}
+
+.dropdown:focus {
+  border-color: #4781ff;
+}
+
+
+/* CHECKBOXES */
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px; /* espacio entre filas y columnas */
+  margin-top: 10px;
+  border:none;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  font-weight: normal;
+  gap: 10px;
+  font-size: 16px;
+  color: #333;
+  cursor: pointer;
+  width: 160px; /* controla el ancho por columna */
+  margin: 0;
+ 
+}
+
+.checkbox-label input[type="checkbox"] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #aaa;
+  border-radius: 4px;
+  background-color: #fff;
+  transition: all 0.2s ease-in-out;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+}
+
+.checkbox-label input[type="checkbox"]:hover {
+  border-color: #4781ff;
+}
+
+.checkbox-label input[type="checkbox"]:checked {
+  background-color: #4781ff;
+  border-color: #4781ff;
+}
+
+.checkbox-label input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* COLOR BOX */
+.color-box {
+  width: auto;
+  height: auto ;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 15px;
+  background-color: #f5f5f5;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.color-box:hover {
+  transform: scale(1.05);
+}
+
+.color-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+
+.color-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+}
+
+.color-box.selected {
+  border: 2px solid #4781ff;  
+  box-shadow: 0 0 8px rgba(71, 129, 255, 0.4);
+  transform: scale(1.1);  
+}
+
+/* BOTONES DE ACCIÓN */
+
+
+.action-button.save {
+  background-color: #4781ff;
+  color: white;
+}
+
+.action-button.save:hover {
+  background-color: #3668c5;
+}
+
+.action-button.cancel {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.action-button.cancel:hover {
+  background-color: #c1c1c1;
+}
+
+.action-button:focus {
+  outline: none;
+  box-shadow: 0 0 8px rgba(71, 129, 255, 0.4);
+}
+
+.action-button {
+  padding: 8px 10px;
+  margin: 4px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+
+.action-button.edit { background-color: #a0a0a0da; }    /* azul */
+.action-button.delete { background-color: #fc3549d8; }  /* rojo */
+.action-button.new { background-color: #17a2b8; }      /* turquesa */
+
+.action-button:hover {
+  opacity: 0.9;
+}
+
+
+/* FECHA */
+.input-date {
+  padding: 12px 20px;
+  width: 250px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.input-date:focus {
+  border-color: #4781ff;
+}
+
+/* ESTRUCTURA DE CADA ITEM */
+.container-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+/* GENERAL */
+button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+/*LOGIN FORM */
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 30px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container h2 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-input {
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: #4a90e2;
+  box-shadow: 0 0 5px rgba(74,144,226,0.5);
+}
+
+.login-button {
+  padding: 12px 15px;
+  border: none;
+  border-radius: 8px;
+  background-color: #4a90e2;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.login-button:hover:enabled {
+  background-color: #357ABD;
+}
+
+.login-button:disabled {
+  background-color: #a0c4ff;
+  cursor: not-allowed;
+}
+
+.login-select {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+.login-error {
+  color: #e74c3c;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+
+
+/* === RESPONSIVE PARA MÓVIL === */
+@media (max-width: 768px) {
+
+  /* Contenedor principal */
+  .main-container {
+    width: 95%;
+    padding: 20px;
+  }
+
+  /* Títulos más pequeños */
+  h2 {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  /* Inputs y selects ocupan casi todo el ancho */
+  .input-text,
+  .input-date,
+  .dropdown,
+  .login-input,
+  .login-select {
+    width: 100%;
+    max-width: none;
+    font-size: 16px;
+  
+  }
+
+  /* Checkbox grupales en columna */ 
+  .checkbox-group {
+    flex-direction: column;
+    gap: 10px 0;
+  }
+
+  .checkbox-label {
+    width: 100%;
+  }
+
+  /* Color boxes más pequeños y apilados */
+.color-box {
+    width: 70px;   /* más compacto */
+    height: 70px;
+    padding: 6px;
+    margin: 6px;
+  }
+
+  .color-circle {
+    width: 25x;
+    height: 25px;
+    margin-bottom: 5px;
+  }
+
+  .color-name {
+    font-size: 11px;
+  }
+
+  /* Botones ocupan todo el ancho */
+  .action-button {
+    width: 100%;
+    justify-content: center;
+    padding: 10px;
+    font-size: 16px;
+    background-color: #aaa;
+  }
+
+  /* Login container más compacto */
+  .login-container {
+    margin: 50px 10px;
+    padding: 20px;
+  }
+
+  .login-button {
+    width: 100%;
+  }
+  
+}
