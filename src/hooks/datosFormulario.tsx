@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { sonDiasCanonicos, type DiaSemana } from "../domain/dias";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../utils/supabase/client";
 
 
@@ -15,20 +16,19 @@ export type datosEmpleado = {
   jefe_equipo_id?: string | null;
 };
 export type datosPlanificaciones= {id:string; fecha: Date; semana_iso: number; año: number }; 
-export type datosObra = { id: string; nombre: string ; direccion:string ; inicio: Date; fin?: Date; descripcion?: string; estado: string; etiqueta_defecto : string};
+export type datosObra = { id: string; nombre: string ; direccion:string ; inicio: Date; fin?: Date; descripcion?: string; estado: string; etiqueta_defecto?: string | null};
 export type datosEstado = { id: string; valor: string; etiqueta: string; color: string; descripcion?: string };
 export type datosAsignaciones = {
   id: string;
   empleado: datosEmpleado; 
   planificacion: datosPlanificaciones;
   obra: datosObra;
-  dias: string[]; 
+  dias: DiaSemana[];
 };
 
 export type datosUsuario = {
   id: string;
   email: string;
-  password_hash: string;
   rol: string;
   empresa_id: string;
   permisos: string[];
@@ -39,6 +39,10 @@ export type datosEmpresa = {
   nombre: string;
   logo?: string;
   ubicacion?: string;
+  telefono?: string;
+  bloqueada?: boolean;
+  motivo_bloqueo?: string | null;
+  bloqueada_en?: string | null;
 };
 
 
@@ -52,7 +56,7 @@ export const DatosFormulario = (empresaId: string) => {
   const [asignaciones, setAsignaciones] = useState<datosAsignaciones[]>([]);
 
 
-  const recargarDatos = async () => {
+  const recargarDatos = useCallback(async () => {
     const [empRes, emprRes, obrasRes, estadosRes, asignacionesRes] = await Promise.all([
       supabase
         .from("Empleados")
@@ -87,6 +91,10 @@ export const DatosFormulario = (empresaId: string) => {
 
     let empleadosData: datosEmpleado[] = empRes.data ?? [];
     const asignacionesData: datosAsignaciones[] = asignacionesRes.data ?? [];
+    if (asignacionesData.some(a => !sonDiasCanonicos(a.dias))) {
+      alert("Las asignaciones contienen días inválidos. Revisa la migración de datos.");
+      throw new Error("AsignacionObra.dias no cumple el contrato text[] canónico");
+    }
 
     // Asocia las asignaciones a cada empleado
     empleadosData = empleadosData.map(emp => ({
@@ -107,11 +115,11 @@ export const DatosFormulario = (empresaId: string) => {
 
     if (asignacionesRes.error) console.error("Error cargando asignaciones:", asignacionesRes.error);
     else setAsignaciones(asignacionesData);
-  };
+  }, [empresaId]);
 
   useEffect(() => {
     if (empresaId) recargarDatos();
-  }, [empresaId]);
+  }, [empresaId, recargarDatos]);
 
   return { empleados, empresa, obras, estados, asignaciones, recargarDatos };
 };

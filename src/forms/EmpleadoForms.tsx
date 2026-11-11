@@ -52,7 +52,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!nombre || !apellido || !email || !telefono) {
+    if (!nombre || !apellido) {
       alert("Completa todos los campos obligatorios.");
       return;
     }
@@ -74,6 +74,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
             apellido,
             email,
             telefono,
+            ubicacion,
             estado_id: estadoFinalId,
             activo: !checks.includes("Desactivar"),
           })
@@ -89,6 +90,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
               apellido,
               email,
               telefono,
+              ubicacion,
               estado_id: estadoFinalId,
               empresa_id: usuario.empresa_id,
               activo: !checks.includes("Desactivar"),
@@ -102,12 +104,13 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       }
 
       // Actualizar jefe de equipo
-      await supabase
+      const { error: jefeError } = await supabase
         .from("Empleados")
         .update({
           jefe_equipo_id: checks.includes("♛ Jefe de Equipo") ? empleadoId : null,
         })
         .eq("id", empleadoId);
+      if (jefeError) throw new Error(`Empleado guardado, pero no se pudo actualizar el jefe de equipo: ${jefeError.message}`);
 
       // 📌 Lógica para obra con planificación
       if (obra && obra !== "Sin asignar") {
@@ -185,7 +188,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       handleCancel();
     } catch (err) {
       console.error("Error:", err);
-      alert("Ocurrió un error al guardar el empleado.");
+      alert(err instanceof Error ? err.message : "Ocurrió un error al guardar el empleado.");
     }
   };
 
@@ -218,12 +221,12 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
 
         <div className="form-group-row">
           <div className="form-group">
-            <label>Email *</label>
+            <label>Email</label>
             <TextComponent descripcion="ej: juan@empresa.com" value={email} onSubmit={setEmail} />
           </div>
 
           <div className="form-group">
-            <label>Teléfono *</label>
+            <label>Teléfono</label>
             <TextComponent descripcion="ej: 666 777 888" value={telefono} onSubmit={setTelefono} />
           </div>
         </div>

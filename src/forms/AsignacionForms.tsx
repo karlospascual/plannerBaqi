@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { DIAS_SEMANA, diasCanonicos, esDiaSemana } from "../domain/dias";
 import "../styles/formsStyle.css";
 import SelectorDesplegable from "../components/dropdown";
 import CheckboxGroup from "../components/check";
@@ -40,40 +41,9 @@ const AsignacionForm: React.FC<Props> = ({
       setObraNombre(initialData.obra.nombre);
       setEstadoEtiqueta(initialData.empleado.estado?.etiqueta);
       
-      // Normalizar los días a un array
-      let diasArray: string[] = [];
-      const diasData = initialData.dias;
-      
-      if (Array.isArray(diasData)) {
-        diasArray = diasData.map((d: string) => d.toLowerCase().trim()).filter(Boolean);
-      } else if (diasData) {
-        const diasStr = String(diasData);
-        try {
-          const parsed = JSON.parse(diasStr);
-          if (Array.isArray(parsed)) {
-            diasArray = parsed.map((d: string) => String(d).toLowerCase().trim()).filter(Boolean);
-          } else {
-            // Si es un string con formato {lunes,martes,...}
-            const trimmed = diasStr.trim();
-            if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-              diasArray = trimmed.slice(1, -1).split(",").map((d: string) => d.trim().toLowerCase()).filter(Boolean);
-            } else {
-              diasArray = trimmed.split(",").map((d: string) => d.trim().toLowerCase()).filter(Boolean);
-            }
-          }
-        } catch {
-          // Si falla el parse, intentar como string simple
-          const trimmed = diasStr.trim();
-          if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-            diasArray = trimmed.slice(1, -1).split(",").map((d: string) => d.trim().toLowerCase()).filter(Boolean);
-          } else {
-            diasArray = trimmed.split(",").map((d: string) => d.trim().toLowerCase()).filter(Boolean);
-          }
-        }
-      }
-      setDias(diasArray);
+      setDias(initialData.dias);
     } else {
-      setDias([dia]); 
+      setDias(esDiaSemana(dia) ? [dia] : []);
     }
   }, [initialData, dia]);
 
@@ -82,6 +52,11 @@ const AsignacionForm: React.FC<Props> = ({
 
     if (!empleadoNombre || !obraNombre || !estadoEtiqueta || dias.length === 0) {
       alert("Completa todos los campos obligatorios.");
+      return;
+    }
+
+    if (!dias.every(esDiaSemana)) {
+      alert("Selecciona días válidos de la semana.");
       return;
     }
 
@@ -132,7 +107,7 @@ const AsignacionForm: React.FC<Props> = ({
       empleado_id: empleadoSeleccionado.id,
       obra_id: obraSeleccionada.id,
       empresa_id: usuario.empresa_id,
-      dias,
+      dias: diasCanonicos(dias),
     };
 
     if (initialData?.id) {
@@ -208,15 +183,7 @@ const AsignacionForm: React.FC<Props> = ({
         <div className="form-group">
           <label>Días de la Semana (S{semanaActual})</label>
           <CheckboxGroup
-            opciones={[
-              "lunes",
-              "martes",
-              "miércoles",
-              "jueves",
-              "viernes",
-              "sábado",
-              "domingo",
-            ]}
+            opciones={[...DIAS_SEMANA]}
             value={dias}
             onChange={setDias}
           />

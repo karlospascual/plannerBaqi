@@ -45,18 +45,10 @@ const GestionUsuariosRow: React.FC<Props> = ({ data, empresas = [], onEdit, onDe
                 {usuario.rol === "ADMIN" ? "Administrador" : "Usuario"}
               </div>
 
-              <div className="acciones">
-                <AccionBoton
-                  action="edit"
-                  aux={null}
-                  onClick={() => onEdit?.(usuario)}
-                />
-                <AccionBoton
-                  action="delete"
-                  aux={null}
-                  onClick={() => onDelete?.(usuario)}
-                />
-              </div>
+              {(onEdit || onDelete) && <div className="acciones">
+                {onEdit && <AccionBoton action="edit" aux={null} onClick={() => onEdit(usuario)} />}
+                {onDelete && <AccionBoton action="delete" aux={null} onClick={() => onDelete(usuario)} />}
+              </div>}
             </div>
           </div>
           <div className="info-secundaria">

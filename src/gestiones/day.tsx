@@ -1,3 +1,4 @@
+import { sonDiasCanonicos } from "../domain/dias";
 import { useState, useEffect } from "react";
 import EmpleadoSimpleRow from "./visualizadorEmpleado";
 import { type datosEmpleado, type datosAsignaciones } from "../hooks/datosFormulario";
@@ -81,7 +82,7 @@ const DiaSemana: React.FC<Props> = ({
 
   const asignacionesDelDia = asignaciones.filter(
     (asignacion) =>
-      asignacion.dias?.includes(diaNombre) &&
+      asignacion.dias.some(dia => dia === diaNombre) &&
       asignacion.planificacion?.semana_iso === semanaActual &&
       (añoActual ? asignacion.planificacion?.año === añoActual : true)
   );
@@ -117,33 +118,16 @@ const onDelete = async (nombre: string, apellido: string, id: string) => {
     return;
   }
 
-  // Convertir a array robusto
-  let diasArray: string[] = [];
-  if (Array.isArray(asignacionActual.dias)) {
-    diasArray = asignacionActual.dias;
-  } else if (typeof asignacionActual.dias === "string") {
-    try {
-      const parsed = JSON.parse(asignacionActual.dias);
-      if (Array.isArray(parsed)) diasArray = parsed;
-    } catch {
-      const trimmed = asignacionActual.dias.trim();
-      if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-        diasArray = trimmed.slice(1, -1).split(",").map(d => d.trim());
-      } else {
-        diasArray = trimmed.split(",").map(d => d.trim());
-      }
-    }
+  if (!sonDiasCanonicos(asignacionActual.dias)) {
+    alert("La asignación contiene días inválidos. Revisa la migración de datos.");
+    return;
   }
-
-  const diasActualizados = diasArray.filter((d) => d !== diaNombre);
+  const diasActualizados = asignacionActual.dias.filter((d) => d !== diaNombre);
 
   if (diasActualizados.length > 0) {
-    const nuevoValor =
-      Array.isArray(asignacionActual.dias) ? diasActualizados : `{${diasActualizados.join(",")}}`;
-
     const { error: updateError } = await supabase
       .from("AsignacionObra")
-      .update({ dias: nuevoValor })
+      .update({ dias: diasActualizados })
       .eq("id", id);
 
     if (updateError) {

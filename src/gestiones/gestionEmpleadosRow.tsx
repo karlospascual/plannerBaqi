@@ -6,8 +6,8 @@ import { FaBuilding, FaMapMarkerAlt, FaEnvelope, FaPhone, FaUser } from "react-i
 
 type Props = {
   data: datosEmpleado[];
-  onEdit?: (nombre: string, apellido: string, telefono: string) => void;
-  onDelete?: (nombre: string, apellido: string, telefono: string) => void;
+  onEdit?: (empleado: datosEmpleado) => void;
+  onDelete?: (empleado: datosEmpleado) => void;
 };
 
 const GestionEmpleadosRow: React.FC<Props> = ({ data, onEdit, onDelete }) => {
@@ -40,12 +40,12 @@ const GestionEmpleadosRow: React.FC<Props> = ({ data, onEdit, onDelete }) => {
                 <AccionBoton
                   action="edit"
                   aux={null}
-                  onClick={() => onEdit?.(empleado.nombre, empleado.apellido, empleado.telefono)}
+                  onClick={() => onEdit?.(empleado)}
                 />
                 <AccionBoton
                   action="delete"
                   aux={null}
-                  onClick={() => onDelete?.(empleado.nombre, empleado.apellido, empleado.telefono)}
+                  onClick={() => onDelete?.(empleado)}
                 />
               </div>
             </div>
@@ -69,8 +69,8 @@ const GestionEmpleadosRow: React.FC<Props> = ({ data, onEdit, onDelete }) => {
               <FaBuilding style={{ marginRight: 6 }} /> Sin obra
             </span>
           )}
-          <span><FaEnvelope style={{ marginRight: 6 }} /> {empleado.email}</span>
-          <span><FaPhone style={{ marginRight: 6 }} /> {empleado.telefono}</span>
+          <span><FaEnvelope style={{ marginRight: 6 }} /> {empleado.email || "-"}</span>
+          <span><FaPhone style={{ marginRight: 6 }} /> {empleado.telefono || "-"}</span>
         </div>
         </div>
       ))}

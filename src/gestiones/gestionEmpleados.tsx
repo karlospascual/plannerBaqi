@@ -15,34 +15,16 @@ const GestionEmpleados: React.FC = () => {
   const [formVisible, setFormVisible] = useState(false);
   const [empleadoEditando, setEmpleadoEditando] = useState<datosEmpleado | undefined>(undefined);
 
-  const onEdit = (nombre: string, apellido: string, telefono: string) => {
-    const empleado = datosOriginales.find(
-      (e) => e.nombre === nombre && e.apellido === apellido && e.telefono === telefono
-    );
-    if (empleado) {
-      setEmpleadoEditando(empleado);
-      setFormVisible(true);
-    }
+  const onEdit = (empleado: datosEmpleado) => {
+    setEmpleadoEditando(empleado);
+    setFormVisible(true);
   };
 
-  const onDelete = async (nombre: string, apellido: string, telefono: string) => {
-  if (!window.confirm(`¿Eliminar el empleado "${nombre}" "${apellido}"?\nSe eliminarán también todas sus asignaciones.`)) return;
+  const onDelete = async (empleado: datosEmpleado) => {
+  if (!window.confirm(`¿Eliminar el empleado "${empleado.nombre}" "${empleado.apellido}"?\nSe eliminarán también todas sus asignaciones.`)) return;
 
   try {
-    // Busca el empleado por nombre, apellido y teléfono
-    const { data: empleados, error: errorEmpleado } = await supabase
-      .from("Empleados")
-      .select("id")
-      .eq("nombre", nombre)
-      .eq("apellido", apellido)
-      .eq("telefono", telefono);
-
-    if (errorEmpleado || !empleados || empleados.length === 0) {
-      alert("No se encontró el empleado.");
-      return;
-    }
-
-    const empleadoId = empleados[0].id;
+    const empleadoId = empleado.id;
 
     // Elimina todas las asignaciones relacionadas
     const { error: errorAsignacion } = await supabase

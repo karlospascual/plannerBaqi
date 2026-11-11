@@ -45,17 +45,21 @@ const HeaderPanel: React.FC<Props> = ({
 
   // Opciones según rol
   const todasGestiones = [
-    { id: 1, nombre: "Planificación", ruta: "/" },
+    { id: 1, nombre: "Planificación", ruta: "/planificacion" },
     { id: 2, nombre: "Obras", ruta: "/obras" },
     { id: 3, nombre: "Estados", ruta: "/estados" },
     { id: 4, nombre: "Empleados", ruta: "/empleados" },
     { id: 5, nombre: "Usuarios", ruta: "/usuarios" },
   ];
 
+  if (usuario.rol === "SUPERADMIN") {
+    todasGestiones.push({ id: 6, nombre: "Empresas", ruta: "/empresas" });
+  }
+
   const gestiones =
-    usuario.rol === "ADMIN"
+    ["ADMIN", "SUPERADMIN"].includes(usuario.rol)
       ? todasGestiones
-      : todasGestiones.filter((g) => g.ruta === "/");
+      : todasGestiones.filter((g) => g.ruta === "/planificacion");
 
   const [gestionSeleccionada, setGestionSeleccionada] = useState<string>(location.pathname);
 

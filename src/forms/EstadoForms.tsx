@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "../styles/formsStyle.css";
 import TextComponent from "../components/text";
 import ColorCard from "../components/coloresEstado";
@@ -20,7 +20,7 @@ const EstadoForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
   const [color, setColor] = useState("");
   const [descripcion, setDescripcion] = useState("");
 
-  const colores = [
+  const colores = useMemo(() => [
     { nombre: "Azul", valor: "#0000FF" },
     { nombre: "Verde", valor: "#008000" },
     { nombre: "Rojo", valor: "#FF0000" },
@@ -31,7 +31,7 @@ const EstadoForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
     { nombre: "Índigo", valor: "#5502b3ff" },
     { nombre: "Verde azulado", valor: "#008B8B" },
     { nombre: "Gris", valor: "#808080" },
-  ];
+  ], []);
 
   useEffect(() => {
     if (initialData) {
@@ -43,7 +43,7 @@ const EstadoForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
       setColor(colorEncontrado);
       setDescripcion(initialData.descripcion || "");
     }
-  }, [initialData]);
+  }, [initialData, colores]);
 
   const handleColorChange = (_nombre: string, valorHex: string) => {
     setColor(valorHex);

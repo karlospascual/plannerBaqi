@@ -1,0 +1,4 @@
+project_id = "planner"
+
+[functions.provision-company-admin]
+verify_jwt = false

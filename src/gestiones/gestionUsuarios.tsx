@@ -1,102 +1,50 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import GestionUsuariosRow from "./gestionUsuariosRow";
 import "../styles/gestionesStyle.css";
-import AccionBoton from "../components/button";
-import UsuarioForm from "../forms/UsuarioForm";
-import { supabase } from "../hooks/usuarioFijo";
+import { getUsuarioFijo, supabase } from "../hooks/usuarioFijo";
 import TextComponent from "../components/text";
 import { type datosUsuario, type datosEmpresa } from "../hooks/datosFormulario";
 
 const GestionUsuarios: React.FC = () => {
+  const usuarioActual = getUsuarioFijo();
+  const esSuperAdmin = usuarioActual?.rol === "SUPERADMIN";
+  const empresasPermitidas = useMemo(() => usuarioActual?.permisos || [], [usuarioActual?.permisos]);
+
   const [usuarios, setUsuarios] = useState<datosUsuario[]>([]);
   const [empresas, setEmpresas] = useState<datosEmpresa[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formVisible, setFormVisible] = useState(false);
-  const [usuarioEditando, setUsuarioEditando] = useState<datosUsuario | undefined>(undefined);
 
-  const recargarDatos = async () => {
-    // Cargar usuarios
+  const recargarDatos = useCallback(async () => {
     const { data: usuariosData, error: usuariosError } = await supabase
       .from("Usuarios")
-      .select("*")
+      .select("id,created_at,rol,empresa_id,email,permisos")
       .order("email");
 
     if (usuariosError) {
       console.error("Error cargando usuarios:", usuariosError);
       alert("Error al cargar usuarios");
     } else {
+      // RLS aplica el alcance del usuario en el servidor.
       setUsuarios(usuariosData || []);
     }
 
-    // Cargar empresas
-    const { data: empresasData, error: empresasError } = await supabase
-      .from("Empresas")
-      .select("*")
-      .order("nombre");
+    let empresasQuery = supabase.from("Empresas").select("*").order("nombre");
+    if (!esSuperAdmin) {
+      const ids = empresasPermitidas.length ? empresasPermitidas : [usuarioActual?.empresa_id].filter(Boolean) as string[];
+      empresasQuery = empresasQuery.in("id", ids);
+    }
+    const { data: empresasData, error: empresasError } = await empresasQuery;
 
     if (empresasError) {
       console.error("Error cargando empresas:", empresasError);
     } else {
       setEmpresas(empresasData || []);
     }
-  };
+  }, [esSuperAdmin, empresasPermitidas, usuarioActual?.empresa_id]);
 
   useEffect(() => {
     recargarDatos();
-  }, []);
-
-  const onEdit = (usuario: datosUsuario) => {
-    setUsuarioEditando(usuario);
-    setFormVisible(true);
-  };
-
-  const onDelete = async (usuario: datosUsuario) => {
-    if (!window.confirm(`¿Eliminar el usuario "${usuario.email}"?\nEsta acción no se puede deshacer.`)) return;
-
-    try {
-      const { error } = await supabase
-        .from("Usuarios")
-        .delete()
-        .eq("id", usuario.id);
-
-      if (error) {
-        alert(`Error al eliminar: ${error.message}`);
-        return;
-      }
-
-      await recargarDatos();
-    } catch (error) {
-      alert("Error eliminando el usuario");
-      console.error(error);
-    }
-  };
-
-  const onNuevo = () => {
-    setUsuarioEditando(undefined);
-    setFormVisible(true);
-  };
-
-  const onGuardar = async () => {
-    setFormVisible(false);
-    setUsuarioEditando(undefined);
-    await recargarDatos();
-  };
-
-  const onCancelar = () => {
-    setFormVisible(false);
-    setUsuarioEditando(undefined);
-  };
-
-  const handleModalClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onCancelar();
-    }
-  };
-
-  useEffect(() => {
-    document.body.classList.toggle("modal-open", formVisible);
-    return () => document.body.classList.remove("modal-open");
-  }, [formVisible]);
+  }, [recargarDatos]);
 
   const usuariosFiltrados = usuarios.filter(
     (u) =>
@@ -112,8 +60,12 @@ const GestionUsuarios: React.FC = () => {
     <div className="gestion-estados-container">
       <div className="header">
         <h2>Gestión de Usuarios</h2>
-        <AccionBoton action="new" aux="Usuario" onClick={onNuevo} />
       </div>
+
+      <p role="note">
+        Las altas, cambios de rol y bajas se habilitarán mediante el flujo seguro de administración de cuentas.
+        La edición directa desde el navegador está desactivada.
+      </p>
 
       <div className="busqueda-conteo-container">
         <div>
@@ -141,25 +93,11 @@ const GestionUsuarios: React.FC = () => {
       </div>
 
       <div className="tabla-estados">
-        <GestionUsuariosRow 
+          <GestionUsuariosRow
           data={usuariosFiltrados}
           empresas={empresas}
-          onEdit={onEdit} 
-          onDelete={onDelete} 
         />
       </div>
-
-      {formVisible && (
-        <div className="modal-form-container" onClick={handleModalClick}>
-          <div className="modal-content">
-            <UsuarioForm 
-              initialData={usuarioEditando} 
-              onSaved={onGuardar} 
-              onCancel={onCancelar} 
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -10,24 +10,94 @@ import GestionObras from './gestiones/gestionObras';
 import GestionEmpleados from './gestiones/gestionEmpleados';
 import GestionEstados from './gestiones/gestionEstados';
 import GestionUsuarios from './gestiones/gestionUsuarios';
+import GestionEmpresas from './gestiones/gestionEmpresas';
 import Visualizador from './visualizador';
 
-import LoginForm from './components/loginForm';
+import LoginForm, { PasswordRecoveryForm } from './components/loginForm';
 import type { datosUsuario } from './hooks/datosFormulario';
-import { getUsuarioFijo, clearUsuarioFijo } from './hooks/usuarioFijo';
+import { clearUsuarioFijo, loadAuthenticatedUser, supabase } from './hooks/usuarioFijo';
 
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [semanaActual, setSemanaActual] = useState<number>(0);
   const [anioActual, setAnioActual] = useState<number>(0);
-  const [usuario, setUsuario] = useState<datosUsuario | null>(getUsuarioFijo());
+  const [usuario, setUsuario] = useState<datosUsuario | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadAuthenticatedUser().then((user) => {
+      if (active) {
+        setUsuario(user);
+        setAuthLoaded(true);
+      }
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        clearUsuarioFijo();
+        setUsuario(null);
+      }
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // RLS corta inmediatamente el acceso a una empresa bloqueada. Esta
+  // comprobación limpia también los datos ya cargados en la SPA y revoca
+  // refresh sessions cuando el usuario vuelve al navegador.
+  useEffect(() => {
+    const empresaId = usuario?.empresa_id;
+    if (!authLoaded || !empresaId) return;
+
+    let active = true;
+    let checking = false;
+    const comprobarAccesoEmpresa = async () => {
+      if (checking) return;
+      checking = true;
+      const { data, error } = await supabase
+        .from('Empresas')
+        .select('id')
+        .eq('id', empresaId)
+        .eq('bloqueada', false)
+        .maybeSingle();
+      checking = false;
+
+      if (!active || error || data) return;
+
+      sessionStorage.setItem('planner.empresa-bloqueada', 'true');
+      const { error: logoutError } = await supabase.auth.signOut({ scope: 'global' });
+      if (logoutError) await supabase.auth.signOut({ scope: 'local' });
+      clearUsuarioFijo();
+      if (active) {
+        setUsuario(null);
+        navigate('/', { replace: true });
+      }
+    };
+
+    const interval = window.setInterval(() => void comprobarAccesoEmpresa(), 10_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void comprobarAccesoEmpresa();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [authLoaded, usuario?.empresa_id, navigate]);
 
   const handleLogin = (user: datosUsuario) => {
     setUsuario(user);
   };
 
   const handleLogout = () => {
+    void supabase.auth.signOut();
     clearUsuarioFijo();
     setUsuario(null);
     // Forzar navegación inmediata a login
@@ -35,25 +105,29 @@ const AppContent: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!authLoaded) return;
     if (!usuario) {
-      if (location.pathname !== '/login') {
-        navigate('/login', { replace: true });
-      }
-    } else {
-      // Si hay usuario y está en /login, redirigir a home
-      if (location.pathname === '/login') {
+      if (!['/', '/login', '/update-password'].includes(location.pathname)) {
         navigate('/', { replace: true });
       }
+    } else {
+      if (location.pathname === '/' || location.pathname === '/login') {
+        navigate(usuario.rol === 'SUPERADMIN' && !usuario.empresa_id ? '/empresas' : '/planificacion', { replace: true });
+      }
     }
-  }, [usuario, location.pathname, navigate]);
+  }, [authLoaded, usuario, location.pathname, navigate]);
 
   console.log(usuario?.rol);
+  const canAccessManagement = usuario ? ["ADMIN", "SUPERADMIN"].includes(usuario.rol) : false;
 
   return (
+    authLoaded ?
     <Routes>
+      <Route path="/" element={usuario ? <Navigate to={usuario.rol === 'SUPERADMIN' && !usuario.empresa_id ? '/empresas' : '/planificacion'} replace /> : <main className="welcome-page"><section className="welcome-card"><div className="welcome-mark">P</div><p className="welcome-eyebrow">PLANNER · BAQI STUDIO</p><h1>Tu equipo, en todas tus obras.</h1><p className="welcome-copy">Planifica personas y jornadas por ubicación, semana a semana.</p><a className="welcome-cta" href="/login">Entrar a Planner <span aria-hidden="true">→</span></a></section><footer className="welcome-footer">Planificación clara para equipos en movimiento</footer></main>} />
+      <Route path="/update-password" element={<PasswordRecoveryForm />} />
       <Route
         path="/login"
-        element={usuario ? <Navigate to="/" /> : <LoginForm onLogin={handleLogin} />}
+        element={usuario ? <Navigate to={usuario.rol === 'SUPERADMIN' && !usuario.empresa_id ? '/empresas' : '/planificacion'} replace /> : <LoginForm onLogin={handleLogin} />}
       />
 
       {usuario ? (
@@ -72,7 +146,7 @@ const AppContent: React.FC = () => {
 
               <Routes>
                 <Route
-                  path="/"
+                  path="/planificacion"
                   element={
                     <Visualizador
                       semanaActual={semanaActual}
@@ -80,14 +154,19 @@ const AppContent: React.FC = () => {
                     />
                   }
                 />
+                <Route path="/" element={<Navigate to="/planificacion" replace />} />
 
-                {usuario.rol === 'ADMIN' && (
+                {canAccessManagement && (
                   <>
                     <Route path="/obras" element={<GestionObras />} />
                     <Route path="/estados" element={<GestionEstados />} />
                     <Route path="/empleados" element={<GestionEmpleados />} />
                     <Route path="/usuarios" element={<GestionUsuarios />} />
                   </>
+                )}
+
+                {usuario.rol === 'SUPERADMIN' && (
+                  <Route path="/empresas" element={<GestionEmpresas />} />
                 )}
 
                 <Route
@@ -105,9 +184,16 @@ const AppContent: React.FC = () => {
           }
         />
       ) : (
-        <Route path="*" element={<Navigate to="/login" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       )}
-    </Routes>
+    </Routes> : (
+      <main className="session-check-page" role="status" aria-live="polite">
+        <div className="session-check-card">
+          <span className="session-check-spinner" aria-hidden="true" />
+          <span>Comprobando sesión…</span>
+        </div>
+      </main>
+    )
   );
 };
 

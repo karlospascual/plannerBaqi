@@ -34,7 +34,7 @@ const ObraForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
       setFechaInicio(new Date(initialData.inicio));
       setFechaFin(initialData.fin ? new Date(initialData.fin) : null);
       setEstado(initialData.estado);     
-      setEtiqueta(initialData.etiqueta_defecto); 
+      setEtiqueta(initialData.etiqueta_defecto ?? "");
       setDescripcion(initialData.descripcion || "");
     }
   }, [initialData]);
@@ -42,7 +42,7 @@ const ObraForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
 
-  if (!nombre || !ubicacion || !inicio || !estado || !etiqueta) {
+  if (!nombre || !ubicacion || !inicio || !estado) {
     alert("Completa todos los campos obligatorios.");
     return;
   }
@@ -53,7 +53,7 @@ const ObraForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
     inicio: inicio.toISOString(),
     fin: inicioFin ? inicioFin.toISOString() : null,
     estado,
-    etiqueta_defecto: etiqueta,
+    etiqueta_defecto: etiqueta || null,
     descripcion: descripcion || null,
     empresa_id: usuario.empresa_id,
   };
@@ -66,31 +66,38 @@ const ObraForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
         .update(datosObra)
         .eq("id", initialData.id));
 
-      if (!error) {
+      if (error) throw new Error(`No se pudo guardar la obra: ${error.message}`);
+
+      if (initialData && etiqueta) {
         const empleadosAsignados = await supabase
           .from("AsignacionObra")
           .select("empleado_id")
           .eq("obra_id", initialData.id);
 
-        if (!empleadosAsignados.error && empleadosAsignados.data.length > 0) {
-          await supabase
+        if (empleadosAsignados.error) {
+          throw new Error(`La obra se guardó, pero no se pudieron consultar sus empleados: ${empleadosAsignados.error.message}`);
+        }
+        if (empleadosAsignados.data.length > 0) {
+          const { error: empleadosError } = await supabase
             .from("Empleados")
             .update({ estado_id: etiqueta })
             .in(
               "id",
               empleadosAsignados.data.map((a) => a.empleado_id)
             );
+          if (empleadosError) {
+            throw new Error(`La obra se guardó, pero no se pudieron actualizar los estados de sus empleados: ${empleadosError.message}`);
+          }
         }
-
-        if (onSaved) onSaved();   // ✅ se llama en update
       }
     } else {
       ({ error } = await supabase.from("Obras").insert([datosObra]));
-      if (!error && onSaved) onSaved();   // ✅ ahora también en insert
+      if (error) throw new Error(`No se pudo crear la obra: ${error.message}`);
     }
+    if (onSaved) onSaved();
   } catch (err) {
     console.error("Error inesperado:", err);
-    alert("Error inesperado al guardar.");
+    alert(err instanceof Error ? err.message : "Error inesperado al guardar.");
   }
 };
 
@@ -112,11 +119,15 @@ const ObraForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
         </div>
 
         <div className="form-group">
-          <label>Etiqueta (se asigna automaticamente a empleados) *</label>
+          <label>Etiqueta (opcional, se asigna automaticamente a empleados)</label>
          <SelectorDesplegable
-          opciones={estados.map((s) => s.etiqueta)}
-          value={estados.find(e => e.id === etiqueta)?.etiqueta ?? ""}
+          opciones={["Sin etiqueta", ...estados.map((s) => s.etiqueta)]}
+          value={etiqueta ? (estados.find(e => e.id === etiqueta)?.etiqueta ?? "") : "Sin etiqueta"}
           onChange={(nuevoValor) => {
+            if (nuevoValor === "Sin etiqueta") {
+              setEtiqueta("");
+              return;
+            }
             const estadoSeleccionado = estados.find(e => e.etiqueta === nuevoValor);
             if (estadoSeleccionado) setEtiqueta(estadoSeleccionado.id);
           }}

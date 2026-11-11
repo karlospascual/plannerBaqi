@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "../styles/formsStyle.css";
 import TextComponent from "../components/text";
 import AccionBoton from "../components/button";
@@ -9,22 +9,32 @@ type Props = {
   initialData?: datosUsuario;
   onSaved?: () => void;
   onCancel?: () => void;
+  allowedCompanyIds?: string[];
 };
 
-const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
+const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved, allowedCompanyIds }) => {
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [rol, setRol] = useState<string>("USER");
-  const [empresasSeleccionadas, setEmpresasSeleccionadas] = useState<string[]>([]);
+  const [empresaSeleccionada, setEmpresaSeleccionada] = useState<string>("");
   const [empresas, setEmpresas] = useState<datosEmpresa[]>([]);
+  const canUseAnyCompany = !allowedCompanyIds || allowedCompanyIds.length === 0;
+
+  const empresasDisponibles = useMemo(() => {
+    if (canUseAnyCompany) return empresas;
+    return empresas.filter((empresa) => allowedCompanyIds.includes(empresa.id));
+  }, [empresas, allowedCompanyIds, canUseAnyCompany]);
 
   // Cargar todas las empresas
   useEffect(() => {
     const cargarEmpresas = async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("Empresas")
         .select("*")
         .order("nombre");
+      if (!canUseAnyCompany && allowedCompanyIds && allowedCompanyIds.length > 0) {
+        query = query.in("id", allowedCompanyIds);
+      }
+      const { data, error } = await query;
 
       if (error) {
         console.error("Error cargando empresas:", error);
@@ -35,20 +45,19 @@ const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
     };
 
     cargarEmpresas();
-  }, []);
+  }, [allowedCompanyIds, canUseAnyCompany]);
 
   // Cargar datos iniciales si estamos editando
   useEffect(() => {
     if (initialData) {
       setEmail(initialData.email);
       setRol(initialData.rol || "USER");
-      setEmpresasSeleccionadas(initialData.permisos || []);
+      setEmpresaSeleccionada(initialData.permisos?.[0] || initialData.empresa_id || "");
       // No cargamos la contraseña por seguridad
     } else {
       setEmail("");
-      setPassword("");
       setRol("USER");
-      setEmpresasSeleccionadas([]);
+      setEmpresaSeleccionada("");
     }
   }, [initialData]);
 
@@ -60,65 +69,40 @@ const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       return;
     }
 
-    if (!initialData && !password) {
-      alert("La contraseña es obligatoria para nuevos usuarios.");
+    if (!initialData) {
+      alert("Las cuentas nuevas deben crearse mediante el flujo seguro de Supabase Auth.");
       return;
     }
 
-    if (empresasSeleccionadas.length === 0) {
-      alert("Debes seleccionar al menos una empresa.");
+    if (!empresaSeleccionada) {
+      alert("Debes seleccionar una empresa.");
+      return;
+    }
+
+    if (!canUseAnyCompany && allowedCompanyIds && !allowedCompanyIds.includes(empresaSeleccionada)) {
+      alert("No tienes permisos para asignar usuarios a esa empresa.");
       return;
     }
 
     try {
-      if (initialData) {
-        // Actualizar usuario existente
-        const updateData: any = {
-          email,
-          rol,
-          permisos: empresasSeleccionadas,
-        };
+      const updateData: Partial<datosUsuario> = {
+        email,
+        rol,
+        permisos: [empresaSeleccionada],
+        empresa_id: empresaSeleccionada,
+      };
 
-        // Solo actualizar contraseña si se proporcionó una nueva
-        if (password) {
-          updateData.password_hash = password;
-        }
+      const { error } = await supabase
+        .from("Usuarios")
+        .update(updateData)
+        .eq("id", initialData.id);
 
-        const { error } = await supabase
-          .from("Usuarios")
-          .update(updateData)
-          .eq("id", initialData.id);
-
-        if (error) throw error;
-      } else {
-        // Crear nuevo usuario
-        const { error } = await supabase
-          .from("Usuarios")
-          .insert([
-            {
-              email,
-              password_hash: password,
-              rol,
-              permisos: empresasSeleccionadas,
-              empresa_id: empresasSeleccionadas[0] || null, // Primera empresa como default
-            },
-          ]);
-
-        if (error) throw error;
-      }
+      if (error) throw error;
 
       onSaved?.();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error guardando usuario:", error);
-      alert(`Error al guardar usuario: ${error.message || "Error desconocido"}`);
-    }
-  };
-
-  const toggleEmpresa = (empresaId: string) => {
-    if (empresasSeleccionadas.includes(empresaId)) {
-      setEmpresasSeleccionadas(empresasSeleccionadas.filter((id) => id !== empresaId));
-    } else {
-      setEmpresasSeleccionadas([...empresasSeleccionadas, empresaId]);
+      alert(`Error al guardar usuario: ${error instanceof Error ? error.message : "Error desconocido"}`);
     }
   };
 
@@ -135,16 +119,6 @@ const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       </div>
 
       <div className="form-group">
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="campoTexto"
-          placeholder={initialData ? "Nueva Contraseña (dejar vacío para mantener)" : "Contraseña *"}
-        />
-      </div>
-
-      <div className="form-group">
         <label className="form-label">Rol *</label>
         <select
           value={rol}
@@ -157,21 +131,20 @@ const UsuarioForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       </div>
 
       <div className="form-group">
-        <label className="form-label">Empresas * (selecciona al menos una)</label>
-        <div className="checkbox-group" style={{ maxHeight: '200px', overflowY: 'auto', padding: '10px', border: '1px solid #ddd', borderRadius: '4px' }}>
-          {empresas.map((empresa) => (
-            <label key={empresa.id} className="checkbox-label">
-              <input
-                type="checkbox"
-                value={empresa.id}
-                checked={empresasSeleccionadas.includes(empresa.id)}
-                onChange={() => toggleEmpresa(empresa.id)}
-              />
+        <label className="form-label">Empresa *</label>
+        <select
+          value={empresaSeleccionada}
+          onChange={(e) => setEmpresaSeleccionada(e.target.value)}
+          className="campoTexto"
+        >
+          <option value="">Selecciona una empresa</option>
+          {empresasDisponibles.map((empresa) => (
+            <option key={empresa.id} value={empresa.id}>
               {empresa.nombre}
-            </label>
+            </option>
           ))}
-        </div>
-        {empresas.length === 0 && (
+        </select>
+        {empresasDisponibles.length === 0 && (
           <p className="form-help">No hay empresas disponibles. Crea empresas primero.</p>
         )}
       </div>
