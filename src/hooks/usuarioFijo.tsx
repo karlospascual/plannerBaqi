@@ -37,7 +37,10 @@ export async function loadAuthenticatedUser(): Promise<datosUsuario | null> {
     .maybeSingle();
 
   if (error || !data) return null;
-  const user: datosUsuario = { ...data };
+  const user: datosUsuario = {
+    ...data,
+    permisos: Array.isArray(data.permisos) ? data.permisos : [],
+  };
 
   const { data: empresasActivas, error: empresasError } = await supabase
     .from("Empresas")

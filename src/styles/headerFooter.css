@@ -207,6 +207,22 @@
 	flex-direction: column;
 }
 
+.empresa-switcher {
+	margin-top: 6px;
+}
+
+.empresa-select {
+	max-width: min(280px, 72vw);
+	min-width: 180px;
+	padding: 6px 30px 6px 9px;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	background-color: #fff;
+	color: #263247;
+	font: inherit;
+	cursor: pointer;
+}
+
 .empresa-nombre {
 	font-size: 1.2rem;
 	font-weight: bold;

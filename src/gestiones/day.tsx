@@ -236,6 +236,7 @@ const onDelete = async (nombre: string, apellido: string, id: string) => {
             <AsignacionForm
               initialData={asignacionEditando}
               semanaActual={semanaActual}
+              anioActual={añoActual ?? 0}
               dia={diaNombre}
               onSaved={onGuardar}
               onCancel={onCancelar}

@@ -7,7 +7,9 @@ import EmpleadoForm from "../forms/EmpleadoForms";
 import { supabase , getUsuarioFijo} from "../hooks/usuarioFijo";
 import TextComponent from "../components/text";
 
-const GestionEmpleados: React.FC = () => {
+type Props = { semanaActual: number; anioActual: number };
+
+const GestionEmpleados: React.FC<Props> = ({ semanaActual, anioActual }) => {
   const usuario = getUsuarioFijo();
   const { empleados: datosOriginales, recargarDatos } = DatosFormulario(usuario.empresa_id);
 
@@ -133,7 +135,7 @@ const GestionEmpleados: React.FC = () => {
       {formVisible && (
         <div className="modal-form-container" onClick={handleModalClick}>
           <div className="modal-content">
-            <EmpleadoForm initialData={empleadoEditando} onSaved={onGuardar} onCancel={onCancelar} />
+            <EmpleadoForm initialData={empleadoEditando} semanaActual={semanaActual} anioActual={anioActual} onSaved={onGuardar} onCancel={onCancelar} />
           </div>
         </div>
       )}

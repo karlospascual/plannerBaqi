@@ -6,17 +6,16 @@ import AccionBoton from "../components/button";
 import SelectorDesplegable from "../components/dropdown";
 import { DatosFormulario, type datosEmpleado } from "../hooks/datosFormulario";
 import { getUsuarioFijo, supabase } from "../hooks/usuarioFijo";
-import dayjs from "dayjs";
-import isoWeek from "dayjs/plugin/isoWeek";
-dayjs.extend(isoWeek);
 
 type Props = {
   initialData?: datosEmpleado;
+  semanaActual: number;
+  anioActual: number;
   onSaved?: () => void;
   onCancel?: () => void;
 };
 
-const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
+const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved, semanaActual, anioActual }) => {
   const usuario = getUsuarioFijo();
   const { obras, estados } = DatosFormulario(usuario.empresa_id);
 
@@ -57,6 +56,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       return;
     }
 
+    let empleadoGuardado = false;
     try {
       let empleadoId = initialData?.id;
 
@@ -102,6 +102,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
 
         empleadoId = data[0].id;
       }
+      empleadoGuardado = true;
 
       // Actualizar jefe de equipo
       const { error: jefeError } = await supabase
@@ -116,16 +117,15 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       if (obra && obra !== "Sin asignar") {
         const obraObj = obras.find(o => o.nombre === obra)?.id;
         if (obraObj) {
-          const semanaActual = dayjs().isoWeek();
-          const añoActual = dayjs().year();
           const fechaActual = new Date().toISOString();
 
           // Buscar planificacion de esta semana
           const { data: planificaciones, error: planError } = await supabase
             .from("Planificaciones")
             .select("*")
+            .eq("empresa_id", usuario.empresa_id)
             .eq("semana_iso", semanaActual)
-            .eq("año", añoActual);
+            .eq("año", anioActual);
 
           if (planError) throw planError;
 
@@ -137,7 +137,7 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
                 {
                   semana_iso: semanaActual,
                   fecha: fechaActual,
-                  año: añoActual,
+                  año: anioActual,
                   empresa_id: usuario.empresa_id,
                 },
               ])
@@ -145,6 +145,9 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
 
             if (insertPlanError) throw insertPlanError;
             planificacion = nuevaPlan?.[0];
+          }
+          if (!planificacion) {
+            throw new Error("No se pudo obtener o crear la planificación de la semana seleccionada.");
           }
 
           // Buscar asignación existente
@@ -188,7 +191,11 @@ const EmpleadoForm: React.FC<Props> = ({ initialData, onCancel, onSaved }) => {
       handleCancel();
     } catch (err) {
       console.error("Error:", err);
-      alert(err instanceof Error ? err.message : "Ocurrió un error al guardar el empleado.");
+      const mensaje = err instanceof Error ? err.message : "Ocurrió un error al guardar el empleado.";
+      const mensajeFinal = empleadoGuardado && !mensaje.startsWith("Empleado guardado,")
+        ? `Empleado guardado, pero no se pudo completar la operación: ${mensaje}`
+        : mensaje;
+      alert(mensajeFinal);
     }
   };
 

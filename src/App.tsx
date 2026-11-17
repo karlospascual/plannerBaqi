@@ -12,16 +12,18 @@ import GestionEstados from './gestiones/gestionEstados';
 import GestionUsuarios from './gestiones/gestionUsuarios';
 import GestionEmpresas from './gestiones/gestionEmpresas';
 import Visualizador from './visualizador';
+import { obtenerSemanaIso } from './domain/semanaIso';
 
 import LoginForm, { PasswordRecoveryForm } from './components/loginForm';
 import type { datosUsuario } from './hooks/datosFormulario';
-import { clearUsuarioFijo, loadAuthenticatedUser, supabase } from './hooks/usuarioFijo';
+import { clearUsuarioFijo, loadAuthenticatedUser, setUsuarioFijo, supabase } from './hooks/usuarioFijo';
 
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [semanaActual, setSemanaActual] = useState<number>(0);
-  const [anioActual, setAnioActual] = useState<number>(0);
+  const [{ semana: semanaInicial, anio: anioInicial }] = useState(() => obtenerSemanaIso(new Date()));
+  const [semanaActual, setSemanaActual] = useState<number>(semanaInicial);
+  const [anioActual, setAnioActual] = useState<number>(anioInicial);
   const [usuario, setUsuario] = useState<datosUsuario | null>(null);
   const [authLoaded, setAuthLoaded] = useState(false);
 
@@ -104,6 +106,17 @@ const AppContent: React.FC = () => {
     navigate('/login', { replace: true });
   };
 
+  const handleEmpresaChange = (empresaId: string) => {
+    if (!usuario || !empresaId || usuario.empresa_id === empresaId) return;
+
+    const puedeAcceder = usuario.rol === 'SUPERADMIN' || usuario.permisos.includes(empresaId);
+    if (!puedeAcceder) return;
+
+    const usuarioActualizado = { ...usuario, empresa_id: empresaId };
+    setUsuarioFijo(usuarioActualizado);
+    setUsuario(usuarioActualizado);
+  };
+
   useEffect(() => {
     if (!authLoaded) return;
     if (!usuario) {
@@ -135,7 +148,7 @@ const AppContent: React.FC = () => {
           path="/*"
           element={
             <div>
-              <HeaderView />
+              <HeaderView usuario={usuario} onEmpresaChange={handleEmpresaChange} />
               <HeaderPanel
                 semanaActual={semanaActual}
                 anioActual={anioActual}
@@ -160,7 +173,7 @@ const AppContent: React.FC = () => {
                   <>
                     <Route path="/obras" element={<GestionObras />} />
                     <Route path="/estados" element={<GestionEstados />} />
-                    <Route path="/empleados" element={<GestionEmpleados />} />
+                    <Route path="/empleados" element={<GestionEmpleados semanaActual={semanaActual} anioActual={anioActual} />} />
                     <Route path="/usuarios" element={<GestionUsuarios />} />
                   </>
                 )}

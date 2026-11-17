@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { DatosFormulario } from "../hooks/datosFormulario";
 import { FaSignOutAlt } from "react-icons/fa";
 import { getUsuarioFijo } from "../hooks/usuarioFijo";
+import { obtenerSemanaIso } from "../domain/semanaIso";
 
 type Props = {
   semanaActual: number;
@@ -10,16 +11,6 @@ type Props = {
   setSemanaActual: (semana: number) => void;
   setAnioActual: (anio: number) => void;
   onLogout: () => void;
-};
-
-const semanasEntre = (fechaInicio: Date, fechaFin: Date) => {
-  const msPorSemana = 7 * 24 * 60 * 60 * 1000;
-  return Math.round((fechaFin.getTime() - fechaInicio.getTime()) / msPorSemana);
-};
-
-const getSemanaAnio = (fecha: Date) => {
-  const primerDiaAnio = new Date(fecha.getFullYear(), 0, 1);
-  return semanasEntre(primerDiaAnio, fecha) + 1;
 };
 
 const HeaderPanel: React.FC<Props> = ({
@@ -38,9 +29,9 @@ const HeaderPanel: React.FC<Props> = ({
   const location = useLocation();
 
   useEffect(() => {
-    const nuevaSemana = getSemanaAnio(fechaActual);
-    setSemanaActual(nuevaSemana);
-    setAnioActual(fechaActual.getFullYear());
+    const { semana, anio } = obtenerSemanaIso(fechaActual);
+    setSemanaActual(semana);
+    setAnioActual(anio);
   }, [fechaActual, setSemanaActual, setAnioActual]);
 
   // Opciones según rol
@@ -111,8 +102,8 @@ const HeaderPanel: React.FC<Props> = ({
   };
 
   const esSemanaHoy =
-    getSemanaAnio(fechaActual) === getSemanaAnio(fechaHoy) &&
-    fechaActual.getFullYear() === fechaHoy.getFullYear();
+    obtenerSemanaIso(fechaActual).semana === obtenerSemanaIso(fechaHoy).semana &&
+    obtenerSemanaIso(fechaActual).anio === obtenerSemanaIso(fechaHoy).anio;
 
   return (
     <header className="header-panel">

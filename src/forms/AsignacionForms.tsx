@@ -4,15 +4,13 @@ import "../styles/formsStyle.css";
 import SelectorDesplegable from "../components/dropdown";
 import CheckboxGroup from "../components/check";
 import AccionBoton from "../components/button";
-import dayjs from "dayjs";
-import isoWeek from "dayjs/plugin/isoWeek";
-dayjs.extend(isoWeek);
 import { getUsuarioFijo, supabase } from "../hooks/usuarioFijo";
 import { DatosFormulario, type datosAsignaciones } from "../hooks/datosFormulario";
 
 type Props = {
   initialData?: datosAsignaciones;
   semanaActual: number;
+  anioActual: number;
   dia: string;
   onSaved?: () => void;
   onCancel?: () => void;
@@ -23,10 +21,10 @@ const AsignacionForm: React.FC<Props> = ({
   onSaved,
   onCancel,
   semanaActual,
+  anioActual,
   dia,
 }) => {
   const usuario = getUsuarioFijo();
-  const añoActual = dayjs().year();
   const fechaActual = new Date().toISOString();
   const { empleados, obras, estados } = DatosFormulario(usuario.empresa_id);
 
@@ -74,8 +72,9 @@ const AsignacionForm: React.FC<Props> = ({
     const { data: planificaciones, error: planError } = await supabase
       .from("Planificaciones")
       .select("*")
+      .eq("empresa_id", usuario.empresa_id)
       .eq("semana_iso", semanaActual)
-      .eq("año", añoActual);
+      .eq("año", anioActual);
 
     if (planError) {
       alert("Error al consultar la planificación.");
@@ -90,7 +89,7 @@ const AsignacionForm: React.FC<Props> = ({
           {
             semana_iso: semanaActual,
             fecha: fechaActual,
-            año: añoActual,
+            año: anioActual,
             empresa_id: usuario.empresa_id,
           },
         ])

@@ -1,5 +1,5 @@
 import { sonDiasCanonicos, type DiaSemana } from "../domain/dias";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../utils/supabase/client";
 
 
@@ -54,14 +54,18 @@ export const DatosFormulario = (empresaId: string) => {
   const [obras, setObras] = useState<datosObra[]>([]);
   const [estados, setEstados] = useState<datosEstado[]>([]);
   const [asignaciones, setAsignaciones] = useState<datosAsignaciones[]>([]);
-
+  const [resultadoEmpresaId, setResultadoEmpresaId] = useState<string | null>(null);
+  const solicitudActual = useRef(0);
 
   const recargarDatos = useCallback(async () => {
+    if (!empresaId) return;
+
+    const solicitud = ++solicitudActual.current;
     const [empRes, emprRes, obrasRes, estadosRes, asignacionesRes] = await Promise.all([
       supabase
         .from("Empleados")
         .select(`*, estado:estado_id(*)`)
-        .eq("empresa_id", empresaId), 
+        .eq("empresa_id", empresaId),
       supabase
         .from("Empresas")
         .select("*")
@@ -69,12 +73,11 @@ export const DatosFormulario = (empresaId: string) => {
       supabase
         .from("Obras")
         .select("*")
-        .eq("empresa_id", empresaId), 
+        .eq("empresa_id", empresaId),
       supabase
         .from("Estados")
         .select("*")
-        .eq("empresa_id", empresaId), 
-
+        .eq("empresa_id", empresaId),
       supabase
         .from("AsignacionObra")
         .select(`
@@ -89,37 +92,56 @@ export const DatosFormulario = (empresaId: string) => {
         .eq("empresa_id", empresaId),
     ]);
 
-    let empleadosData: datosEmpleado[] = empRes.data ?? [];
+    if (solicitud !== solicitudActual.current) return;
+
     const asignacionesData: datosAsignaciones[] = asignacionesRes.data ?? [];
-    if (asignacionesData.some(a => !sonDiasCanonicos(a.dias))) {
+    if (!asignacionesRes.error && asignacionesData.some(a => !sonDiasCanonicos(a.dias))) {
       alert("Las asignaciones contienen días inválidos. Revisa la migración de datos.");
       throw new Error("AsignacionObra.dias no cumple el contrato text[] canónico");
     }
 
-    // Asocia las asignaciones a cada empleado
-    empleadosData = empleadosData.map(emp => ({
+    const empleadosData: datosEmpleado[] = (empRes.data ?? []).map(emp => ({
       ...emp,
       asignaciones: asignacionesData.filter(a => a.empleado?.id === emp.id)
     }));
 
-    setEmpleados(empleadosData);
-
+    if (empRes.error) console.error("Error cargando empleados:", empRes.error);
     if (emprRes.error) console.error("Error cargando empresa:", emprRes.error);
-    else setEmpresa(emprRes.data?.[0] ?? null);
-    
     if (obrasRes.error) console.error("Error cargando obras:", obrasRes.error);
-    else setObras(obrasRes.data ?? []);
-
     if (estadosRes.error) console.error("Error cargando estados:", estadosRes.error);
-    else setEstados(estadosRes.data ?? []);
-
     if (asignacionesRes.error) console.error("Error cargando asignaciones:", asignacionesRes.error);
-    else setAsignaciones(asignacionesData);
+
+    setEmpleados(empRes.error ? [] : empleadosData);
+    setEmpresa(emprRes.error ? null : emprRes.data?.[0] ?? null);
+    setObras(obrasRes.error ? [] : obrasRes.data ?? []);
+    setEstados(estadosRes.error ? [] : estadosRes.data ?? []);
+    setAsignaciones(asignacionesRes.error ? [] : asignacionesData);
+    setResultadoEmpresaId(empresaId);
   }, [empresaId]);
 
   useEffect(() => {
-    if (empresaId) recargarDatos();
+    solicitudActual.current += 1;
+    setEmpleados([]);
+    setEmpresa(null);
+    setObras([]);
+    setEstados([]);
+    setAsignaciones([]);
+    setResultadoEmpresaId(null);
+
+    if (empresaId) void recargarDatos();
+
+    return () => {
+      solicitudActual.current += 1;
+    };
   }, [empresaId, recargarDatos]);
 
-  return { empleados, empresa, obras, estados, asignaciones, recargarDatos };
+  const datosDeLaEmpresaActiva = resultadoEmpresaId === empresaId;
+  return {
+    empleados: datosDeLaEmpresaActiva ? empleados : [],
+    empresa: datosDeLaEmpresaActiva ? empresa : null,
+    obras: datosDeLaEmpresaActiva ? obras : [],
+    estados: datosDeLaEmpresaActiva ? estados : [],
+    asignaciones: datosDeLaEmpresaActiva ? asignaciones : [],
+    recargarDatos,
+  };
 };

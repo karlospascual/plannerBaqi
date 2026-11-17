@@ -1,17 +1,60 @@
-import React from "react";
-import { DatosFormulario } from "../hooks/datosFormulario";
-import { getUsuarioFijo } from "../hooks/usuarioFijo";
-import type { datosEmpresa } from "../hooks/datosFormulario";
+import React, { useEffect, useState } from "react";
+import { supabase } from "../hooks/usuarioFijo";
+import { SelectorEmpresa } from "../components/dropdownEmpresa";
+import type { datosEmpresa, datosUsuario } from "../hooks/datosFormulario";
 
-export const HeaderView: React.FC = () => {
-  const { empresa } = DatosFormulario(getUsuarioFijo().empresa_id) as { 
-    empresa: datosEmpresa & { telefono?: string } 
-  };
+type Props = {
+  usuario: datosUsuario;
+  onEmpresaChange: (empresaId: string) => void;
+};
 
-  if (!empresa) return null;
+export const HeaderView: React.FC<Props> = ({ usuario, onEmpresaChange }) => {
+  const [empresas, setEmpresas] = useState<datosEmpresa[]>([]);
+  const [cargandoEmpresas, setCargandoEmpresas] = useState(true);
 
-  const logoLimpio = empresa.logo?.replace(/^"|"$/g, '');
-  console.log("Logo limpio:", logoLimpio);
+  useEffect(() => {
+    let active = true;
+    setEmpresas([]);
+    setCargandoEmpresas(true);
+
+    const cargarEmpresas = async () => {
+      let query = supabase
+        .from("Empresas")
+        .select("id,nombre,logo,ubicacion,telefono,bloqueada")
+        .eq("bloqueada", false);
+
+      if (usuario.rol !== "SUPERADMIN") {
+        const empresasPermitidas = [...new Set(usuario.permisos)].filter(Boolean);
+        if (empresasPermitidas.length === 0) {
+          if (active) {
+            setEmpresas([]);
+            setCargandoEmpresas(false);
+          }
+          return;
+        }
+        query = query.in("id", empresasPermitidas);
+      }
+
+      const { data, error } = await query;
+      if (!active) return;
+
+      if (error) {
+        console.error("Error cargando empresas permitidas:", error);
+        setEmpresas([]);
+      } else {
+        setEmpresas(data ?? []);
+      }
+      setCargandoEmpresas(false);
+    };
+
+    void cargarEmpresas();
+    return () => {
+      active = false;
+    };
+  }, [usuario.id, usuario.rol, usuario.permisos]);
+
+  const empresa = empresas.find((item) => item.id === usuario.empresa_id);
+  const logoLimpio = empresa?.logo?.replace(/^"|"$/g, "");
 
   return (
     <header className="header-view">
@@ -19,20 +62,31 @@ export const HeaderView: React.FC = () => {
         {logoLimpio && (
           <img
             src={`/${logoLimpio}.png`} 
-            alt={empresa.nombre}
+            alt={empresa?.nombre ?? ""}
             className="empresa-logo"
           />
         )}
 
         <div className="empresa-info">
-          <strong className="empresa-nombre">{empresa.nombre}</strong>
-          {empresa.ubicacion && (
+          <strong className="empresa-nombre">
+            {empresa?.nombre ?? (cargandoEmpresas ? "Cargando empresa…" : "Empresa no disponible")}
+          </strong>
+          {empresa?.ubicacion && (
             <span className="empresa-ubicacion">📍 {empresa.ubicacion}</span>
+          )}
+          {empresas.length > 1 && empresa && (
+            <div className="empresa-switcher">
+              <SelectorEmpresa
+                empresas={empresas}
+                empresaActiva={empresa}
+                onSelect={(seleccionada) => onEmpresaChange(seleccionada.id)}
+              />
+            </div>
           )}
         </div>
       </div>
 
-      {empresa.telefono && (
+      {empresa?.telefono && (
         <span className="empresa-telefono">📞 {empresa.telefono}</span>
       )}
     </header>
