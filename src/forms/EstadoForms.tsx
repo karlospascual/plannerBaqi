@@ -70,7 +70,7 @@ const EstadoForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
         const { error } = await supabase
           .from("Estados")
           .update(dataToSave)
-          .eq("valor", valor);
+          .eq("id", initialData.id);
 
         if (error) throw error;
       } else {
@@ -81,7 +81,7 @@ const EstadoForm: React.FC<Props> = ({ initialData, onSaved, onCancel }) => {
       onSaved?.();
     } catch (error) {
       console.error("Error al guardar el estado:", error);
-      alert("Ocurrió un error al guardar.");
+      alert(error instanceof Error ? error.message : "Ocurrió un error al guardar.");
     }
   };
 
